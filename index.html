@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Plan Nutricional · Karol Ovalle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g1:#1a3c2e; --g2:#2d6a4f; --g3:#52b788; --g4:#95d5b2; --g5:#d8f3dc; --g6:#f0faf3;
+  --cream:#faf7f0; --warm:#f5efe6; --text:#1a1a1a; --muted:#6b7280;
+  --border:#e2d9ce; --amber:#b45309; --amber-bg:#fef3c7;
+  --red:#991b1b; --red-bg:#fee2e2; --card:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--text);line-height:1.6}
+
+/* HEADER */
+.header{background:var(--g1);padding:2.5rem 1.5rem 3rem;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;width:350px;height:350px;border-radius:50%;background:rgba(82,183,136,.12);top:-120px;right:-80px}
+.header-inner{max-width:900px;margin:0 auto;position:relative;z-index:1}
+.header-badge{display:inline-block;background:rgba(82,183,136,.2);color:var(--g4);font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:5px 14px;border-radius:30px;border:1px solid rgba(82,183,136,.3);margin-bottom:1rem}
+.header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3rem);color:#fff;font-weight:700;line-height:1.15;margin-bottom:.5rem}
+.header h1 span{color:var(--g3)}
+.header-sub{color:rgba(255,255,255,.6);font-size:13px;font-weight:300}
+.hstats{display:flex;flex-wrap:wrap;margin-top:1.5rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden}
+.hstat{flex:1;min-width:33.33%;text-align:center;padding:.9rem .5rem;border-right:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.hstat:last-child{border-right:none}
+.hstat-val{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--g3);display:block;line-height:1}
+.hstat-lbl{font-size:11px;color:rgba(255,255,255,.5);margin-top:3px}
+
+/* LAYOUT */
+.container{max-width:900px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.section{margin-bottom:2.5rem}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:500;color:var(--g1);margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.25rem}
+.card+.card{margin-top:12px}
+
+/* PROFILE */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pstat{background:var(--g6);border:1px solid var(--g5);border-radius:12px;padding:12px 10px;text-align:center}
+.pstat-val{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--g2);display:block}
+.pstat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.pstat-note{font-size:10px;color:var(--g3);margin-top:1px;font-weight:500}
+
+/* MACROS */
+.macro-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--g5)}
+.macro-row:last-child{border-bottom:none}
+.macro-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.macro-lbl{width:130px;flex-shrink:0}
+.macro-name{font-size:13px;font-weight:500}
+.macro-det{font-size:11px;color:var(--muted)}
+.macro-track{flex:1;height:8px;background:var(--g5);border-radius:4px;overflow:hidden}
+.macro-fill{height:100%;border-radius:4px}
+.macro-val{font-size:13px;font-weight:600;color:var(--g2);width:76px;text-align:right;flex-shrink:0}
+
+/* FOOD */
+.fgrp-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:1rem 0 7px}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.fpill{display:flex;justify-content:space-between;align-items:center;background:var(--g6);border:1px solid var(--g5);border-radius:10px;padding:8px 11px;font-size:12px;gap:6px}
+.fpill-name{color:var(--text)}
+.fpill-g{color:var(--g2);font-weight:600;font-size:11px;white-space:nowrap}
+.fpill-p{color:var(--g2);font-size:11px;font-weight:600;background:var(--g5);padding:2px 7px;border-radius:6px;white-space:nowrap}
+
+/* ── CSS-ONLY TABS (no JS needed) ── */
+.tabs-wrap{margin-bottom:0}
+.tab-radio{display:none}
+
+.tab-labels{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.tab-label{padding:9px 16px;border-radius:30px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);-webkit-tap-highlight-color:transparent;user-select:none;transition:background .15s,color .15s,border-color .15s}
+.tab-label:hover{border-color:var(--g3);color:var(--g2)}
+
+/* Active state per tab */
+#t0:checked ~ .tab-labels label[for="t0"],
+#t1:checked ~ .tab-labels label[for="t1"],
+#t2:checked ~ .tab-labels label[for="t2"],
+#t3:checked ~ .tab-labels label[for="t3"],
+#t4:checked ~ .tab-labels label[for="t4"],
+#t5:checked ~ .tab-labels label[for="t5"],
+#t6:checked ~ .tab-labels label[for="t6"]{background:var(--g2);color:#fff;border-color:var(--g2)}
+
+/* Show/hide panels */
+.tab-panel{display:none}
+#t0:checked ~ .tab-panels .p0,
+#t1:checked ~ .tab-panels .p1,
+#t2:checked ~ .tab-panels .p2,
+#t3:checked ~ .tab-panels .p3,
+#t4:checked ~ .tab-panels .p4,
+#t5:checked ~ .tab-panels .p5,
+#t6:checked ~ .tab-panels .p6{display:block}
+
+/* DAY CONTENT */
+.day-total{display:flex;justify-content:space-between;align-items:center;background:var(--g5);border:1px solid var(--g4);border-radius:10px;padding:10px 14px;margin-bottom:1rem;flex-wrap:wrap;gap:6px}
+.day-total-lbl{font-size:13px;color:var(--g2);font-weight:500}
+.day-macros{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+.day-macros span{font-weight:600;color:var(--g2)}
+.meal-block{border-left:3px solid var(--g4);padding-left:14px;margin-bottom:1.4rem}
+.meal-time{font-size:11px;color:var(--g3);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.meal-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px;flex-wrap:wrap;gap:4px}
+.meal-name{font-size:14px;font-weight:600;color:var(--g1)}
+.meal-kcal{font-size:12px;color:var(--muted);background:var(--warm);padding:3px 10px;border-radius:20px}
+.meal-table{width:100%;border-collapse:collapse}
+.meal-table tr{border-bottom:1px dashed var(--border)}
+.meal-table tr:last-child{border-bottom:none}
+.meal-table td{padding:5px 0;font-size:13px;vertical-align:middle}
+.w-badge{display:inline-block;background:var(--g5);color:var(--g2);font-weight:600;font-size:11px;padding:2px 8px;border-radius:6px}
+.p-badge{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:600;font-size:11px;padding:2px 8px;border-radius:6px;margin-left:4px}
+.meal-prot{font-size:11px;color:var(--amber);margin-top:5px;font-weight:500}
+
+/* TIPS */
+.tip-item{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--g5)}
+.tip-item:last-child{border-bottom:none}
+.tip-dot{width:28px;height:28px;border-radius:8px;background:var(--g5);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:1px}
+.tip-title{font-size:14px;font-weight:600;color:var(--g1);margin-bottom:2px}
+.tip-desc{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* SUPPLE */
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem}
+.s-pri{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:7px}
+.p-alta{background:var(--g5);color:var(--g2)}
+.p-media{background:var(--amber-bg);color:var(--amber)}
+.s-name{font-size:13px;font-weight:600;color:var(--g1);margin-bottom:2px}
+.s-dose{font-size:12px;color:var(--g3);font-weight:500;margin-bottom:4px}
+.s-why{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-avoid{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:500;background:var(--red-bg);color:var(--red);border:1px solid #fca5a5}
+.chip-ok{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:500;background:var(--g6);color:var(--g2);border:1px solid var(--g4)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sub-lbl{font-size:13px;font-weight:600;margin-bottom:10px}
+.sub-lbl.red{color:var(--red)}
+.sub-lbl.green{color:var(--g2)}
+
+/* CHECKLIST CSS-only */
+.cl-item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cl-item:last-child{border-bottom:none}
+.cl-check{display:none}
+.cl-box{width:24px;height:24px;border-radius:7px;border:2px solid var(--g4);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
+.cl-check:checked + .cl-box{background:var(--g2);border-color:var(--g2)}
+.cl-check:checked + .cl-box::after{content:'✓';color:#fff;font-size:14px;font-weight:700}
+.cl-label{font-size:13px;color:var(--text);line-height:1.5;cursor:pointer}
+.cl-check:checked ~ .cl-label{color:var(--muted);text-decoration:line-through}
+
+/* WATER CSS-only */
+.water-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:.75rem}
+.w-chk{display:none}
+.glass{width:38px;height:46px;border:2px solid var(--g4);border-radius:0 0 8px 8px;position:relative;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s}
+.glass-fill{position:absolute;bottom:0;left:0;right:0;height:0;background:var(--g4);transition:height .25s}
+.w-chk:checked + .glass{border-color:var(--g2)}
+.w-chk:checked + .glass .glass-fill{height:100%;background:var(--g3)}
+
+/* WEIGHT TRACKER */
+.wt-note{font-size:12px;color:var(--muted);margin-bottom:1rem}
+.wt-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:1.2rem}
+.wt-stat{background:var(--g6);border:1px solid var(--g5);border-radius:12px;padding:12px;text-align:center}
+.wt-stat-val{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--g2);display:block}
+.wt-stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.wt-stat-sub{font-size:10px;margin-top:2px;font-weight:500}
+.wt-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.2rem}
+.wt-field{display:flex;flex-direction:column;gap:4px}
+.wt-field label{font-size:12px;color:var(--muted);font-weight:500}
+.wt-field input{padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:16px;font-family:'Outfit',sans-serif;color:var(--text);background:#fff;width:140px;-webkit-appearance:none}
+.wt-field input[type=text]{width:190px}
+.wt-field input:focus{outline:none;border-color:var(--g3)}
+.wt-btn{padding:11px 22px;background:var(--g2);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:'Outfit',sans-serif;-webkit-tap-highlight-color:transparent}
+.wt-btn:active{background:var(--g1)}
+.wt-btn-del{padding:6px 12px;background:transparent;color:var(--red);border:1px solid #fca5a5;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Outfit',sans-serif}
+.wt-chart-wrap{position:relative;height:220px;margin-bottom:1.2rem}
+.wt-empty{text-align:center;color:var(--muted);font-size:13px;padding:3rem 0}
+.wt-table{width:100%;border-collapse:collapse;font-size:13px}
+.wt-table th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--border)}
+.wt-table td{padding:8px 8px;border-bottom:1px solid var(--g5);color:var(--text);vertical-align:middle}
+.wt-table tr:last-child td{border-bottom:none}
+.wt-neg{color:var(--g2);font-weight:600;font-size:12px}
+.wt-pos{color:var(--red);font-weight:600;font-size:12px}
+.wt-neu{color:var(--muted);font-size:12px}
+.wbadge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;font-weight:500}
+.wbadge-ok{background:var(--g5);color:var(--g2)}
+.wbadge-up{background:var(--red-bg);color:var(--red)}
+.prog-wrap{margin-bottom:1.2rem}
+.prog-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.prog-bar{height:12px;background:var(--g5);border-radius:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--g3),var(--g2));transition:width .6s ease}
+.ms-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ms{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ms-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff}
+.ms-dot.r{background:var(--g2);border-color:var(--g2);color:#fff}
+.ms-lbl{font-size:10px;color:var(--muted)}
+
+/* FOOTER */
+.footer{background:var(--g1);color:rgba(255,255,255,.5);text-align:center;font-size:12px;padding:1.5rem;margin-top:2rem;border-radius:16px}
+.footer strong{color:var(--g4)}
+
+/* RESPONSIVE */
+@media(min-width:768px){
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .sgrid{grid-template-columns:repeat(3,1fr)}
+  .wt-stats{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:480px){
+  .two-col{grid-template-columns:1fr}
+  .sgrid{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .wt-form{flex-direction:column}
+  .wt-field input,.wt-field input[type=text]{width:100%}
+  .macro-lbl{width:100px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">Plan personalizado · Mayo 2026</div>
+    <h1>Tu plan para<br><span>52 kg definida</span></h1>
+    <p class="header-sub">Karol Ovalle · 32 años · Meta: bajar 3 kg de grasa · definición sin volumen</p>
+    <div class="hstats">
+      <div class="hstat"><span class="hstat-val">1,550</span><div class="hstat-lbl">kcal/día</div></div>
+      <div class="hstat"><span class="hstat-val">120g</span><div class="hstat-lbl">Proteína</div></div>
+      <div class="hstat"><span class="hstat-val">160g</span><div class="hstat-lbl">Carbohidratos</div></div>
+      <div class="hstat"><span class="hstat-val">45g</span><div class="hstat-lbl">Grasas</div></div>
+      <div class="hstat"><span class="hstat-val">~10 sem</span><div class="hstat-lbl">Meta estimada</div></div>
+      <div class="hstat"><span class="hstat-val">−3.7 kg</span><div class="hstat-lbl">A bajar</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- PERFIL -->
+<div class="section">
+  <div class="sec-title">Perfil actual — bioimpedancia 06/05/2026</div>
+  <div class="pgrid">
+    <div class="pstat"><span class="pstat-val">55.7 kg</span><div class="pstat-lbl">Peso actual</div><div class="pstat-note">Meta: 52 kg</div></div>
+    <div class="pstat"><span class="pstat-val">26.6%</span><div class="pstat-lbl">Grasa corporal</div><div class="pstat-note">Meta: ~22%</div></div>
+    <div class="pstat"><span class="pstat-val">20.0 kg</span><div class="pstat-lbl">Masa muscular</div><div class="pstat-note">Preservar</div></div>
+    <div class="pstat"><span class="pstat-val">1,326</span><div class="pstat-lbl">Metabolismo basal</div><div class="pstat-note">kcal/día</div></div>
+    <div class="pstat"><span class="pstat-val">6.0</span><div class="pstat-lbl">Grasa visceral</div><div class="pstat-note">✓ Ideal (&lt;9)</div></div>
+    <div class="pstat"><span class="pstat-val">22.9</span><div class="pstat-lbl">IMC</div><div class="pstat-note">✓ Normal</div></div>
+  </div>
+</div>
+
+<!-- MACROS -->
+<div class="section">
+  <div class="sec-title">Distribución de macros</div>
+  <div class="card">
+    <div class="macro-row">
+      <div class="macro-ico" style="background:#d8f3dc">🥩</div>
+      <div class="macro-lbl"><div class="macro-name">Proteína</div><div class="macro-det">Preserva músculo · saciedad</div></div>
+      <div class="macro-track"><div class="macro-fill" style="width:31%;background:#2d6a4f"></div></div>
+      <div class="macro-val">120 g · 31%</div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-ico" style="background:#eff6ff">🍚</div>
+      <div class="macro-lbl"><div class="macro-name">Carbohidratos</div><div class="macro-det">Bajo índice glucémico</div></div>
+      <div class="macro-track"><div class="macro-fill" style="width:41%;background:#3b82f6"></div></div>
+      <div class="macro-val">160 g · 41%</div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-ico" style="background:#fffbeb">🥑</div>
+      <div class="macro-lbl"><div class="macro-name">Grasas saludables</div><div class="macro-det">Antiinflamatorias</div></div>
+      <div class="macro-track"><div class="macro-fill" style="width:26%;background:#f59e0b"></div></div>
+      <div class="macro-val">45 g · 26%</div>
+    </div>
+  </div>
+</div>
+
+<!-- ALIMENTOS -->
+<div class="section">
+  <div class="sec-title">Tus alimentos con gramos exactos</div>
+  <div class="card">
+    <div class="fgrp-title">🥩 Proteínas</div>
+    <div class="fgrid">
+      <div class="fpill"><span class="fpill-name">Pechuga pollo cruda</span><span class="fpill-g">120 g</span><span class="fpill-p">26g</span></div>
+      <div class="fpill"><span class="fpill-name">Atún en agua</span><span class="fpill-g">100 g</span><span class="fpill-p">25g</span></div>
+      <div class="fpill"><span class="fpill-name">Tilapia cruda</span><span class="fpill-g">130 g</span><span class="fpill-p">27g</span></div>
+      <div class="fpill"><span class="fpill-name">Carne molida magra</span><span class="fpill-g">100 g</span><span class="fpill-p">22g</span></div>
+      <div class="fpill"><span class="fpill-name">Huevo entero</span><span class="fpill-g">1 und (55g)</span><span class="fpill-p">6g</span></div>
+      <div class="fpill"><span class="fpill-name">3 claras de huevo</span><span class="fpill-g">90 g</span><span class="fpill-p">11g</span></div>
+      <div class="fpill"><span class="fpill-name">Yogur griego s/azúcar</span><span class="fpill-g">150 g</span><span class="fpill-p">15g</span></div>
+      <div class="fpill"><span class="fpill-name">Frijol cocinado</span><span class="fpill-g">100 g</span><span class="fpill-p">9g</span></div>
+      <div class="fpill"><span class="fpill-name">Lenteja cocinada</span><span class="fpill-g">100 g</span><span class="fpill-p">9g</span></div>
+    </div>
+    <div class="fgrp-title">🍚 Carbohidratos</div>
+    <div class="fgrid">
+      <div class="fpill"><span class="fpill-name">Arroz blanco cocido</span><span class="fpill-g">130 g (½ taza)</span></div>
+      <div class="fpill"><span class="fpill-name">Papa cocinada</span><span class="fpill-g">150 g (1 mediana)</span></div>
+      <div class="fpill"><span class="fpill-name">Plátano maduro asado</span><span class="fpill-g">80 g (½ und)</span></div>
+      <div class="fpill"><span class="fpill-name">Avena en hojuelas</span><span class="fpill-g">40 g (⅓ taza)</span></div>
+      <div class="fpill"><span class="fpill-name">Fresas frescas</span><span class="fpill-g">150 g (1 taza)</span></div>
+      <div class="fpill"><span class="fpill-name">Piña en cubos</span><span class="fpill-g">120 g (1 taza)</span></div>
+      <div class="fpill"><span class="fpill-name">Patilla / sandía</span><span class="fpill-g">200 g (2 tazas)</span></div>
+      <div class="fpill"><span class="fpill-name">Arándanos</span><span class="fpill-g">80 g (½ taza)</span></div>
+    </div>
+    <div class="fgrp-title">🥑 Grasas saludables</div>
+    <div class="fgrid">
+      <div class="fpill"><span class="fpill-name">Aguacate</span><span class="fpill-g">60 g (¼ und)</span></div>
+      <div class="fpill"><span class="fpill-name">Aceite de oliva</span><span class="fpill-g">10 ml (1 cda)</span></div>
+    </div>
+    <div class="fgrp-title">🥗 Verduras libres — sin límite</div>
+    <div class="fgrid">
+      <div class="fpill"><span class="fpill-name">Lechuga / espinaca / rúgula</span><span class="fpill-g">Sin límite</span></div>
+      <div class="fpill"><span class="fpill-name">Pepino / tomate / cebolla</span><span class="fpill-g">Sin límite</span></div>
+      <div class="fpill"><span class="fpill-name">Zanahoria</span><span class="fpill-g">máx 100 g/día</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MENÚ SEMANAL — CSS-ONLY TABS -->
+<div class="section">
+  <div class="sec-title">Menú semanal</div>
+  <div class="card">
+    <div class="tabs-wrap">
+      <!-- Hidden radio inputs -->
+      <input class="tab-radio" type="radio" name="day" id="t0" checked>
+      <input class="tab-radio" type="radio" name="day" id="t1">
+      <input class="tab-radio" type="radio" name="day" id="t2">
+      <input class="tab-radio" type="radio" name="day" id="t3">
+      <input class="tab-radio" type="radio" name="day" id="t4">
+      <input class="tab-radio" type="radio" name="day" id="t5">
+      <input class="tab-radio" type="radio" name="day" id="t6">
+
+      <!-- Labels = visible tabs -->
+      <div class="tab-labels">
+        <label class="tab-label" for="t0">Lunes</label>
+        <label class="tab-label" for="t1">Martes</label>
+        <label class="tab-label" for="t2">Miércoles</label>
+        <label class="tab-label" for="t3">Jueves</label>
+        <label class="tab-label" for="t4">Viernes</label>
+        <label class="tab-label" for="t5">Sábado</label>
+        <label class="tab-label" for="t6">Domingo</label>
+      </div>
+
+      <!-- Panels -->
+      <div class="tab-panels">
+
+        <!-- LUNES -->
+        <div class="tab-panel p0">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,545 kcal</strong></span><div class="day-macros">Prot <span>107g</span> · Carbs <span>158g</span> · Grasas <span>44g</span></div></div>
+          <div class="meal-block"><div class="meal-time">7:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~350 kcal</div></div>
+            <table class="meal-table"><tr><td>3 claras de huevo</td><td class="td-r"><span class="w-badge">90 g</span><span class="p-badge">11g prot</span></td></tr><tr><td>1 huevo entero</td><td class="td-r"><span class="w-badge">55 g</span><span class="p-badge">6g prot</span></td></tr><tr><td>Espinaca salteada con ajo</td><td class="td-r"><span class="w-badge">100 g</span></td></tr><tr><td>Avena en hojuelas</td><td class="td-r"><span class="w-badge">40 g</span><span class="p-badge">5g prot</span></td></tr><tr><td>Fresas</td><td class="td-r"><span class="w-badge">100 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~22g prot</div></div>
+          <div class="meal-block"><div class="meal-time">10:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~165 kcal</div></div>
+            <table class="meal-table"><tr><td>Yogur griego sin azúcar</td><td class="td-r"><span class="w-badge">150 g</span><span class="p-badge">15g prot</span></td></tr><tr><td>Arándanos</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">1:00 pm</div><div class="meal-head"><div class="meal-name">Almuerzo</div><div class="meal-kcal">~490 kcal</div></div>
+            <table class="meal-table"><tr><td>Pechuga de pollo a la plancha</td><td class="td-r"><span class="w-badge">120 g cruda</span><span class="p-badge">26g prot</span></td></tr><tr><td>Arroz blanco cocido</td><td class="td-r"><span class="w-badge">130 g</span></td></tr><tr><td>Ensalada (lechuga, tomate, pepino, cebolla)</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aceite de oliva</td><td class="td-r"><span class="w-badge">10 ml</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~26g prot</div></div>
+          <div class="meal-block"><div class="meal-time">4:00 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~110 kcal</div></div>
+            <table class="meal-table"><tr><td>Patilla / sandía</td><td class="td-r"><span class="w-badge">200 g</span></td></tr><tr><td>Fresas</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:00 pm</div><div class="meal-head"><div class="meal-name">Cena</div><div class="meal-kcal">~330 kcal</div></div>
+            <table class="meal-table"><tr><td>Tilapia al horno con limón y ajo</td><td class="td-r"><span class="w-badge">130 g cruda</span><span class="p-badge">27g prot</span></td></tr><tr><td>Rúgula y espinaca</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aguacate</td><td class="td-r"><span class="w-badge">60 g</span></td></tr><tr><td>Tomate cherry y pepino</td><td class="td-r"><span class="w-badge">libre</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~27g prot</div></div>
+        </div>
+
+        <!-- MARTES -->
+        <div class="tab-panel p1">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,520 kcal</strong></span><div class="day-macros">Prot <span>110g</span> · Carbs <span>155g</span> · Grasas <span>43g</span></div></div>
+          <div class="meal-block"><div class="meal-time">7:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~320 kcal</div></div>
+            <table class="meal-table"><tr><td>Avena cocida en agua</td><td class="td-r"><span class="w-badge">40 g seca</span><span class="p-badge">5g prot</span></td></tr><tr><td>Yogur griego</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">10g prot</span></td></tr><tr><td>Fresas</td><td class="td-r"><span class="w-badge">120 g</span></td></tr><tr><td>Canela</td><td class="td-r"><span class="w-badge">1 pizca</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">10:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~130 kcal</div></div>
+            <table class="meal-table"><tr><td>Atún en agua escurrido</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">25g prot</span></td></tr><tr><td>Pepino + limón + mostaza</td><td class="td-r"><span class="w-badge">libre</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~25g prot</div></div>
+          <div class="meal-block"><div class="meal-time">1:00 pm</div><div class="meal-head"><div class="meal-name">Almuerzo</div><div class="meal-kcal">~495 kcal</div></div>
+            <table class="meal-table"><tr><td>Carne molida magra salteada</td><td class="td-r"><span class="w-badge">100 g cruda</span><span class="p-badge">22g prot</span></td></tr><tr><td>Papa cocinada</td><td class="td-r"><span class="w-badge">150 g</span></td></tr><tr><td>Ensalada (lechuga, zanahoria, rúgula)</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aceite de oliva</td><td class="td-r"><span class="w-badge">10 ml</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~22g prot</div></div>
+          <div class="meal-block"><div class="meal-time">4:00 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~130 kcal</div></div>
+            <table class="meal-table"><tr><td>Fresas frescas</td><td class="td-r"><span class="w-badge">150 g</span></td></tr><tr><td>Yogur griego</td><td class="td-r"><span class="w-badge">50 g</span><span class="p-badge">5g prot</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:00 pm</div><div class="meal-head"><div class="meal-name">Cena</div><div class="meal-kcal">~310 kcal</div></div>
+            <table class="meal-table"><tr><td>2 huevos enteros</td><td class="td-r"><span class="w-badge">110 g</span><span class="p-badge">12g prot</span></td></tr><tr><td>Espinaca salteada con ajo</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aguacate</td><td class="td-r"><span class="w-badge">60 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~12g prot</div></div>
+        </div>
+
+        <!-- MIÉRCOLES -->
+        <div class="tab-panel p2">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,540 kcal</strong></span><div class="day-macros">Prot <span>112g</span> · Carbs <span>160g</span> · Grasas <span>42g</span></div></div>
+          <div class="meal-block"><div class="meal-time">7:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~340 kcal</div></div>
+            <table class="meal-table"><tr><td>3 claras + 1 huevo entero</td><td class="td-r"><span class="w-badge">145 g</span><span class="p-badge">17g prot</span></td></tr><tr><td>Tomate y cebolla salteados</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Piña en cubos</td><td class="td-r"><span class="w-badge">100 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~17g prot</div></div>
+          <div class="meal-block"><div class="meal-time">10:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~155 kcal</div></div>
+            <table class="meal-table"><tr><td>Yogur griego sin azúcar</td><td class="td-r"><span class="w-badge">150 g</span><span class="p-badge">15g prot</span></td></tr><tr><td>Arándanos</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">1:00 pm</div><div class="meal-head"><div class="meal-name">Almuerzo</div><div class="meal-kcal">~480 kcal</div></div>
+            <table class="meal-table"><tr><td>Pechuga desmenuzada</td><td class="td-r"><span class="w-badge">120 g cruda</span><span class="p-badge">26g prot</span></td></tr><tr><td>Lenteja cocinada</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">9g prot</span></td></tr><tr><td>Ensalada completa</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aceite de oliva</td><td class="td-r"><span class="w-badge">10 ml</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~35g prot</div></div>
+          <div class="meal-block"><div class="meal-time">4:00 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~110 kcal</div></div>
+            <table class="meal-table"><tr><td>Patilla</td><td class="td-r"><span class="w-badge">200 g</span></td></tr><tr><td>Fresas</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:00 pm</div><div class="meal-head"><div class="meal-name">Cena</div><div class="meal-kcal">~300 kcal</div></div>
+            <table class="meal-table"><tr><td>Atún en agua</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">25g prot</span></td></tr><tr><td>Rúgula, tomate, pepino</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aguacate</td><td class="td-r"><span class="w-badge">60 g</span></td></tr><tr><td>Vinagre de manzana + limón</td><td class="td-r"><span class="w-badge">al gusto</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~25g prot</div></div>
+        </div>
+
+        <!-- JUEVES -->
+        <div class="tab-panel p3">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,530 kcal</strong></span><div class="day-macros">Prot <span>115g</span> · Carbs <span>152g</span> · Grasas <span>44g</span></div></div>
+          <div class="meal-block"><div class="meal-time">7:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~310 kcal</div></div>
+            <table class="meal-table"><tr><td>Avena en hojuelas</td><td class="td-r"><span class="w-badge">40 g</span><span class="p-badge">5g prot</span></td></tr><tr><td>Yogur griego</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">10g prot</span></td></tr><tr><td>Arándanos</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">10:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~100 kcal</div></div>
+            <table class="meal-table"><tr><td>Zanahoria en bastones</td><td class="td-r"><span class="w-badge">100 g</span></td></tr><tr><td>2 claras de huevo cocidas</td><td class="td-r"><span class="w-badge">60 g</span><span class="p-badge">7g prot</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~7g prot</div></div>
+          <div class="meal-block"><div class="meal-time">1:00 pm</div><div class="meal-head"><div class="meal-name">Almuerzo</div><div class="meal-kcal">~500 kcal</div></div>
+            <table class="meal-table"><tr><td>Tilapia al horno</td><td class="td-r"><span class="w-badge">130 g cruda</span><span class="p-badge">27g prot</span></td></tr><tr><td>Arroz blanco cocido</td><td class="td-r"><span class="w-badge">130 g</span></td></tr><tr><td>Frijol cocinado</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">9g prot</span></td></tr><tr><td>Ensalada verde</td><td class="td-r"><span class="w-badge">libre</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~36g prot</div></div>
+          <div class="meal-block"><div class="meal-time">4:00 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~60 kcal</div></div>
+            <table class="meal-table"><tr><td>Fresas frescas</td><td class="td-r"><span class="w-badge">150 g</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:00 pm</div><div class="meal-head"><div class="meal-name">Cena</div><div class="meal-kcal">~305 kcal</div></div>
+            <table class="meal-table"><tr><td>Pechuga de pollo a la plancha</td><td class="td-r"><span class="w-badge">100 g cruda</span><span class="p-badge">22g prot</span></td></tr><tr><td>Espinaca y rúgula</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aguacate</td><td class="td-r"><span class="w-badge">60 g</span></td></tr><tr><td>Tomate y pepino</td><td class="td-r"><span class="w-badge">libre</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~22g prot</div></div>
+        </div>
+
+        <!-- VIERNES -->
+        <div class="tab-panel p4">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,550 kcal</strong></span><div class="day-macros">Prot <span>110g</span> · Carbs <span>162g</span> · Grasas <span>45g</span></div></div>
+          <div class="meal-block"><div class="meal-time">7:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~340 kcal</div></div>
+            <table class="meal-table"><tr><td>2 huevos enteros</td><td class="td-r"><span class="w-badge">110 g</span><span class="p-badge">12g prot</span></td></tr><tr><td>Espinaca y tomate salteados</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Piña</td><td class="td-r"><span class="w-badge">100 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~12g prot</div></div>
+          <div class="meal-block"><div class="meal-time">10:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~155 kcal</div></div>
+            <table class="meal-table"><tr><td>Yogur griego sin azúcar</td><td class="td-r"><span class="w-badge">150 g</span><span class="p-badge">15g prot</span></td></tr><tr><td>Fresas</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">1:00 pm</div><div class="meal-head"><div class="meal-name">Almuerzo</div><div class="meal-kcal">~500 kcal</div></div>
+            <table class="meal-table"><tr><td>Carne molida magra</td><td class="td-r"><span class="w-badge">100 g cruda</span><span class="p-badge">22g prot</span></td></tr><tr><td>Plátano maduro asado</td><td class="td-r"><span class="w-badge">80 g</span></td></tr><tr><td>Frijol negro cocinado</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">9g prot</span></td></tr><tr><td>Ensalada lechuga, cebolla, tomate</td><td class="td-r"><span class="w-badge">libre</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~31g prot</div></div>
+          <div class="meal-block"><div class="meal-time">4:00 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~100 kcal</div></div>
+            <table class="meal-table"><tr><td>Patilla</td><td class="td-r"><span class="w-badge">200 g</span></td></tr><tr><td>Arándanos</td><td class="td-r"><span class="w-badge">50 g</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:00 pm</div><div class="meal-head"><div class="meal-name">Cena</div><div class="meal-kcal">~300 kcal</div></div>
+            <table class="meal-table"><tr><td>Atún en agua</td><td class="td-r"><span class="w-badge">100 g</span><span class="p-badge">25g prot</span></td></tr><tr><td>Aguacate</td><td class="td-r"><span class="w-badge">60 g</span></td></tr><tr><td>Rúgula, pepino, tomate</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Limón + mostaza + ajo</td><td class="td-r"><span class="w-badge">al gusto</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~25g prot</div></div>
+        </div>
+
+        <!-- SÁBADO -->
+        <div class="tab-panel p5">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,560 kcal</strong></span><div class="day-macros">Prot <span>108g</span> · Carbs <span>165g</span> · Grasas <span>46g</span></div></div>
+          <div class="meal-block"><div class="meal-time">8:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~370 kcal</div></div>
+            <table class="meal-table"><tr><td>Pancakes (40g avena + 2 huevos)</td><td class="td-r"><span class="w-badge">40g+110g</span><span class="p-badge">17g prot</span></td></tr><tr><td>Fresas frescas</td><td class="td-r"><span class="w-badge">120 g</span></td></tr><tr><td>Miel (opcional)</td><td class="td-r"><span class="w-badge">5 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~17g prot</div></div>
+          <div class="meal-block"><div class="meal-time">11:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~160 kcal</div></div>
+            <table class="meal-table"><tr><td>Yogur griego sin azúcar</td><td class="td-r"><span class="w-badge">150 g</span><span class="p-badge">15g prot</span></td></tr><tr><td>Arándanos</td><td class="td-r"><span class="w-badge">80 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">1:30 pm</div><div class="meal-head"><div class="meal-name">Almuerzo</div><div class="meal-kcal">~520 kcal</div></div>
+            <table class="meal-table"><tr><td>Pollo o tilapia</td><td class="td-r"><span class="w-badge">120 g cruda</span><span class="p-badge">26g prot</span></td></tr><tr><td>Arroz cocido</td><td class="td-r"><span class="w-badge">130 g</span></td></tr><tr><td>Lenteja cocinada</td><td class="td-r"><span class="w-badge">80 g</span><span class="p-badge">7g prot</span></td></tr><tr><td>Ensalada completa + aguacate 40g</td><td class="td-r"><span class="w-badge">libre</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~33g prot</div></div>
+          <div class="meal-block"><div class="meal-time">4:30 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~70 kcal</div></div>
+            <table class="meal-table"><tr><td>Patilla o fresas</td><td class="td-r"><span class="w-badge">200 g</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:30 pm</div><div class="meal-head"><div class="meal-name">Cena moderada</div><div class="meal-kcal">~340 kcal</div></div>
+            <table class="meal-table"><tr><td>Proteína a elección sin freír</td><td class="td-r"><span class="w-badge">120 g</span><span class="p-badge">~25g prot</span></td></tr><tr><td>Ensalada grande</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Sin carbos pesados en la noche</td><td class="td-r"></td></tr></table>
+            <div class="meal-prot">Proteína total: ~25g prot</div></div>
+        </div>
+
+        <!-- DOMINGO -->
+        <div class="tab-panel p6">
+          <div class="day-total"><span class="day-total-lbl">Total: <strong>1,540 kcal</strong></span><div class="day-macros">Prot <span>106g</span> · Carbs <span>160g</span> · Grasas <span>44g</span></div></div>
+          <div class="meal-block"><div class="meal-time">8:00 am</div><div class="meal-head"><div class="meal-name">Desayuno</div><div class="meal-kcal">~330 kcal</div></div>
+            <table class="meal-table"><tr><td>2 huevos enteros</td><td class="td-r"><span class="w-badge">110 g</span><span class="p-badge">12g prot</span></td></tr><tr><td>Espinaca y tomate</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Avena</td><td class="td-r"><span class="w-badge">30 g</span><span class="p-badge">4g prot</span></td></tr><tr><td>Fresas</td><td class="td-r"><span class="w-badge">100 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~16g prot</div></div>
+          <div class="meal-block"><div class="meal-time">11:00 am</div><div class="meal-head"><div class="meal-name">Snack mañana</div><div class="meal-kcal">~160 kcal</div></div>
+            <table class="meal-table"><tr><td>Yogur griego</td><td class="td-r"><span class="w-badge">150 g</span><span class="p-badge">15g prot</span></td></tr><tr><td>Piña</td><td class="td-r"><span class="w-badge">100 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~15g prot</div></div>
+          <div class="meal-block"><div class="meal-time">2:00 pm</div><div class="meal-head"><div class="meal-name">Almuerzo familiar</div><div class="meal-kcal">~500 kcal</div></div>
+            <table class="meal-table"><tr><td>Proteína sin freír (pollo/res/tilapia)</td><td class="td-r"><span class="w-badge">120 g</span><span class="p-badge">~25g prot</span></td></tr><tr><td>Papa o arroz (elige uno)</td><td class="td-r"><span class="w-badge">130–150 g</span></td></tr><tr><td>Ensalada grande + aguacate</td><td class="td-r"><span class="w-badge">libre + 60g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~25g prot</div></div>
+          <div class="meal-block"><div class="meal-time">5:00 pm</div><div class="meal-head"><div class="meal-name">Snack tarde</div><div class="meal-kcal">~65 kcal</div></div>
+            <table class="meal-table"><tr><td>Arándanos o fresas</td><td class="td-r"><span class="w-badge">150 g</span></td></tr></table></div>
+          <div class="meal-block"><div class="meal-time">7:30 pm</div><div class="meal-head"><div class="meal-name">Cena</div><div class="meal-kcal">~305 kcal</div></div>
+            <table class="meal-table"><tr><td>Atún o tilapia</td><td class="td-r"><span class="w-badge">100–130 g</span><span class="p-badge">25–27g prot</span></td></tr><tr><td>Rúgula, espinaca, pepino</td><td class="td-r"><span class="w-badge">libre</span></td></tr><tr><td>Aguacate</td><td class="td-r"><span class="w-badge">60 g</span></td></tr></table>
+            <div class="meal-prot">Proteína total: ~26g prot</div></div>
+        </div>
+
+      </div><!-- tab-panels -->
+    </div><!-- tabs-wrap -->
+  </div>
+</div>
+
+<!-- ANTI-INFLAMATORIO -->
+<div class="section">
+  <div class="sec-title">Protocolo anti-inflamación</div>
+  <div class="card">
+    <div class="tip-item"><div class="tip-dot">🚫</div><div><div class="tip-title">Elimina harina blanca y azúcar</div><div class="tip-desc">Causa #1 de inflamación abdominal. Usa arroz, papa, avena y plátano como tus únicos carbos base.</div></div></div>
+    <div class="tip-item"><div class="tip-dot">🌿</div><div><div class="tip-title">Cúrcuma + pimienta negra diario</div><div class="tip-desc">¼ cdita de cúrcuma con una pizca de pimienta en tus comidas. Reduce inflamación activamente desde la primera semana.</div></div></div>
+    <div class="tip-item"><div class="tip-dot">🍋</div><div><div class="tip-title">Agua con jengibre y limón en ayunas</div><div class="tip-desc">1 vaso de agua tibia + jugo de ½ limón + rodaja de jengibre cada mañana. Activa el metabolismo y reduce inflamación.</div></div></div>
+    <div class="tip-item"><div class="tip-dot">🫙</div><div><div class="tip-title">Yogur griego diario — probiótico natural</div><div class="tip-desc">150 g de yogur griego sin azúcar mejora la microbiota intestinal en 4–6 semanas. La hinchazón crónica suele venir del intestino.</div></div></div>
+    <div class="tip-item"><div class="tip-dot">🌙</div><div><div class="tip-title">Cena sin carbos pesados</div><div class="tip-desc">Proteína + ensalada + aguacate en la noche. Sin arroz, papa ni plátano después de las 6 pm. Te despiertas con vientre plano.</div></div></div>
+    <div class="tip-item"><div class="tip-dot">🍓</div><div><div class="tip-title">Frutas solas o antes de comer</div><div class="tip-desc">Las fresas, piña y patilla son antiinflamatorias pero si van después de comida pesada fermentan y generan gases.</div></div></div>
+    <div class="tip-item"><div class="tip-dot">🐢</div><div><div class="tip-title">Mastica despacio — mínimo 15 min</div><div class="tip-desc">Comer rápido llena el intestino de aire. Es la causa más subestimada de inflamación abdominal diaria.</div></div></div>
+  </div>
+</div>
+
+<!-- SUPLEMENTOS -->
+<div class="section">
+  <div class="sec-title">Suplementos recomendados</div>
+  <div class="sgrid">
+    <div class="scard"><span class="s-pri p-alta">Prioridad alta</span><div class="s-name">Magnesio glicinato</div><div class="s-dose">200–300 mg · Antes de dormir</div><div class="s-why">Reduce inflamación, retención de líquidos y mejora el sueño. El más importante para tu objetivo.</div></div>
+    <div class="scard"><span class="s-pri p-alta">Prioridad alta</span><div class="s-name">Omega 3 (EPA+DHA)</div><div class="s-dose">1–2 g · Con el almuerzo</div><div class="s-why">Antiinflamatorio potente. Mejora composición corporal y complementa tu dieta alta en proteína.</div></div>
+    <div class="scard"><span class="s-pri p-alta">Prioridad alta</span><div class="s-name">Colágeno hidrolizado</div><div class="s-dose">10–15 g · En ayunas + limón</div><div class="s-why">Mejora firmeza de piel mientras bajas los 3 kg de grasa. Clave para verte definida y tonificada.</div></div>
+    <div class="scard"><span class="s-pri p-alta">Prioridad alta</span><div class="s-name">Vitamina D3 + K2</div><div class="s-dose">2,000 UI · Con desayuno (con grasa)</div><div class="s-why">Regula metabolismo e inmunidad. Muchas mujeres en Medellín tienen deficiencia sin saberlo.</div></div>
+    <div class="scard"><span class="s-pri p-media">Prioridad media</span><div class="s-name">Probiótico multi-cepa</div><div class="s-dose">10–50B UFC · En ayunas</div><div class="s-why">Si el yogur solo no es suficiente para la hinchazón. Lactobacillus + Bifidobacterium.</div></div>
+    <div class="scard"><span class="s-pri p-media">Prioridad media</span><div class="s-name">Zinc</div><div class="s-dose">15–25 mg · Con comida</div><div class="s-why">Apoya función hormonal, recuperación muscular y salud de la piel en mujeres activas.</div></div>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin-top:10px;padding:10px;background:var(--warm);border-radius:10px;border-left:3px solid var(--amber)">⚠️ Consulta con tu médico antes de iniciar suplementación. Un examen de sangre básico confirma cuáles necesitas.</p>
+</div>
+
+<!-- EVITAR / PERMITIDO -->
+<div class="section">
+  <div class="sec-title">Qué evitar y qué usar</div>
+  <div class="two-col">
+    <div class="card"><div class="sub-lbl red">🚫 Evitar siempre</div><div class="chips"><span class="chip-avoid">Pan blanco / harina</span><span class="chip-avoid">Azúcar blanca</span><span class="chip-avoid">Gaseosas</span><span class="chip-avoid">Jugos en caja</span><span class="chip-avoid">Frituras</span><span class="chip-avoid">Embutidos</span><span class="chip-avoid">Alcohol</span><span class="chip-avoid">Salsas procesadas</span></div></div>
+    <div class="card"><div class="sub-lbl green">✅ Condimentos libres</div><div class="chips"><span class="chip-ok">Limón</span><span class="chip-ok">Ajo fresco</span><span class="chip-ok">Cúrcuma</span><span class="chip-ok">Jengibre</span><span class="chip-ok">Vinagre de manzana</span><span class="chip-ok">Mostaza sin azúcar</span><span class="chip-ok">Pimienta negra</span><span class="chip-ok">Cilantro · perejil</span></div></div>
+  </div>
+</div>
+
+<!-- CHECKLIST DIARIO — CSS only -->
+<div class="section">
+  <div class="sec-title">Checklist diario</div>
+  <div class="card">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">Toca cada hábito para marcarlo ✓</p>
+
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">💧 Agua con limón y jengibre en ayunas</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">🥩 Desayuno con proteína (mínimo 20g)</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">⚖️ Pesé mis alimentos con balanza</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">🐢 Comí despacio (mínimo 15 min por comida)</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">🍽️ Almuerzo completo: proteína + carbo + ensalada</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">💊 Tomé mis suplementos del día</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">🌙 Cena ligera: proteína + verdura + aguacate (sin carbos)</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">🚫 Ninguna gaseosa ni azúcar blanca hoy</span></label>
+    <label class="cl-item"><input class="cl-check" type="checkbox"><div class="cl-box"></div><span class="cl-label">😴 Magnesio antes de dormir</span></label>
+
+    <!-- WATER — CSS only -->
+    <div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:500;color:var(--g1);margin-bottom:8px">💧 Vasos de agua hoy (toca para llenar)</div>
+      <div class="water-row">
+        <input class="w-chk" type="checkbox" id="w1"><label class="glass" for="w1"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w2"><label class="glass" for="w2"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w3"><label class="glass" for="w3"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w4"><label class="glass" for="w4"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w5"><label class="glass" for="w5"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w6"><label class="glass" for="w6"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w7"><label class="glass" for="w7"><div class="glass-fill"></div></label>
+        <input class="w-chk" type="checkbox" id="w8"><label class="glass" for="w8"><div class="glass-fill"></div></label>
+        <span style="font-size:12px;color:var(--muted)">= 2 litros</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEGUIMIENTO DE PESO (JS para persistencia, pero tabla visible sin JS) -->
+<div class="section">
+  <div class="sec-title">Seguimiento de peso</div>
+  <div class="card">
+    <p class="wt-note">Pésate siempre en las mismas condiciones: mañana, en ayunas, después de ir al baño. Los datos se guardan en este navegador.</p>
+    <div class="wt-stats">
+      <div class="wt-stat"><span class="wt-stat-val" id="wtCurrent">—</span><div class="wt-stat-lbl">Peso actual</div><div class="wt-stat-sub" id="wtSub" style="color:var(--muted)">Sin registrar</div></div>
+      <div class="wt-stat"><span class="wt-stat-val">55.7 kg</span><div class="wt-stat-lbl">Peso inicial</div><div class="wt-stat-sub" style="color:var(--muted)">06 mayo 2026</div></div>
+      <div class="wt-stat"><span class="wt-stat-val">52.0 kg</span><div class="wt-stat-lbl">Meta</div><div class="wt-stat-sub" style="color:var(--g3)">−3.7 kg total</div></div>
+      <div class="wt-stat"><span class="wt-stat-val" id="wtLost">—</span><div class="wt-stat-lbl">Bajado</div><div class="wt-stat-sub" id="wtPct" style="color:var(--muted)">—</div></div>
+    </div>
+    <div class="prog-wrap" id="wtProg" style="display:none">
+      <div class="prog-labels"><span>55.7 kg</span><span id="wtPct2">0%</span><span>52.0 kg 🎯</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="wtFill" style="width:0%"></div></div>
+      <div class="ms-row" id="wtMs"></div>
+    </div>
+    <div class="wt-form">
+      <div class="wt-field"><label>Fecha</label><input type="date" id="wtDate"></div>
+      <div class="wt-field"><label>Peso (kg)</label><input type="number" id="wtKg" step="0.1" min="40" max="120" placeholder="ej: 55.2"></div>
+      <div class="wt-field"><label>Nota (opcional)</label><input type="text" id="wtNote" placeholder="ej: semana 1"></div>
+      <button class="wt-btn" onclick="addWeight()">+ Registrar</button>
+    </div>
+    <div class="wt-chart-wrap"><canvas id="wtChart"></canvas><div class="wt-empty" id="wtEmpty">Registra tu primer peso para ver la gráfica 📈</div></div>
+    <div id="wtTableWrap" style="display:none">
+      <table class="wt-table"><thead><tr><th>Fecha</th><th>Peso</th><th>Variación</th><th>Nota</th><th></th></tr></thead><tbody id="wtBody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Plan nutricional personalizado para <strong>Karol Ovalle</strong> · Basado en bioimpedancia Smart Fit Body 06/05/2026</p>
+  <p style="margin-top:6px">Este plan es una guía general y no reemplaza la orientación de un nutricionista o médico certificado.</p>
+</div>
+
+</div><!-- container -->
+
+<script>
+// Weight tracker
+var WT_KEY='karol_w',START=55.7,GOAL=52.0,wtChart=null;
+function ld(){try{return JSON.parse(localStorage.getItem(WT_KEY))||[];}catch(e){return[];}}
+function sv(d){try{localStorage.setItem(WT_KEY,JSON.stringify(d));}catch(e){}}
+
+function addWeight(){
+  var dv=document.getElementById('wtDate').value;
+  var kv=parseFloat(document.getElementById('wtKg').value);
+  var nt=document.getElementById('wtNote').value.trim();
+  if(!dv||isNaN(kv)||kv<30||kv>200){alert('Ingresa una fecha y un peso válido.');return;}
+  var data=ld();
+  var idx=data.findIndex(function(r){return r.date===dv;});
+  var entry={date:dv,kg:kv,note:nt};
+  if(idx>=0){data[idx]=entry;}else{data.push(entry);}
+  data.sort(function(a,b){return a.date.localeCompare(b.date);});
+  sv(data);
+  document.getElementById('wtKg').value='';
+  document.getElementById('wtNote').value='';
+  render();
+}
+
+function delWeight(date){
+  sv(ld().filter(function(r){return r.date!==date;}));
+  render();
+}
+
+function render(){
+  var data=ld();
+  var empty=document.getElementById('wtEmpty');
+  var tw=document.getElementById('wtTableWrap');
+  var pw=document.getElementById('wtProg');
+  if(!data.length){
+    empty.style.display='block'; tw.style.display='none'; pw.style.display='none';
+    document.getElementById('wtCurrent').textContent='—';
+    document.getElementById('wtSub').textContent='Sin registrar';
+    document.getElementById('wtLost').textContent='—';
+    document.getElementById('wtPct').textContent='—';
+    if(wtChart){wtChart.destroy();wtChart=null;}
+    return;
+  }
+  empty.style.display='none'; tw.style.display='block'; pw.style.display='block';
+  var lat=data[data.length-1];
+  var lost=+(START-lat.kg).toFixed(1);
+  var total=START-GOAL;
+  var pct=Math.min(100,Math.max(0,Math.round((lost/total)*100)));
+  document.getElementById('wtCurrent').textContent=lat.kg.toFixed(1)+' kg';
+  var df=+(lat.kg-START).toFixed(1);
+  document.getElementById('wtSub').textContent=(df<=0?df+' kg desde inicio':'+'+df+' kg desde inicio');
+  document.getElementById('wtSub').style.color=df<=0?'var(--g2)':'var(--red)';
+  document.getElementById('wtLost').textContent=lost>0?'−'+lost+' kg':(lost===0?'0 kg':'+'+Math.abs(lost)+' kg');
+  document.getElementById('wtPct').textContent=pct+'% de la meta';
+  document.getElementById('wtFill').style.width=pct+'%';
+  document.getElementById('wtPct2').textContent=pct+'%';
+  // Milestones
+  var ms=[{kg:55.0,l:'55'},{kg:54.5,l:'54.5'},{kg:54.0,l:'54'},{kg:53.5,l:'53.5'},{kg:53.0,l:'53'},{kg:52.5,l:'52.5'},{kg:52.0,l:'🎯'}];
+  document.getElementById('wtMs').innerHTML=ms.map(function(m){
+    var r=lat.kg<=m.kg;
+    return '<div class="ms"><div class="ms-dot'+(r?' r':'')+'">'+( r?'✓':'')+'</div><div class="ms-lbl">'+m.l+'</div></div>';
+  }).join('');
+  // Table
+  var rows=[].concat(data).reverse();
+  document.getElementById('wtBody').innerHTML=rows.map(function(r,i){
+    var prev=rows[i+1];
+    var dh='<span class="wt-neu">—</span>';
+    if(prev){var d=+(r.kg-prev.kg).toFixed(1);dh=d<0?'<span class="wt-neg">▼ '+Math.abs(d)+' kg</span>':d>0?'<span class="wt-pos">▲ '+d+' kg</span>':'<span class="wt-neu">sin cambio</span>';}
+    var ls=+(START-r.kg).toFixed(1);
+    var badge=ls>=3?'<span class="wbadge wbadge-ok">🎯 Meta</span>':ls>0?'<span class="wbadge wbadge-ok">Progreso</span>':ls<0?'<span class="wbadge wbadge-up">↑ subió</span>':'';
+    var fd=new Date(r.date+'T12:00:00').toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
+    return '<tr><td style="color:var(--muted)">'+fd+'</td><td><strong>'+r.kg.toFixed(1)+' kg</strong> '+badge+'</td><td>'+dh+'</td><td style="color:var(--muted)">'+( r.note||'—')+'</td><td><button class="wt-btn-del" onclick="delWeight(\''+r.date+'\')">✕</button></td></tr>';
+  }).join('');
+  // Chart
+  var labels=data.map(function(r){return new Date(r.date+'T12:00:00').toLocaleDateString('es-CO',{day:'2-digit',month:'short'});});
+  var wts=data.map(function(r){return r.kg;});
+  if(wtChart){wtChart.destroy();}
+  if(typeof Chart==='undefined'){return;}
+  var ctx=document.getElementById('wtChart').getContext('2d');
+  wtChart=new Chart(ctx,{type:'line',data:{labels:labels,datasets:[
+    {label:'Tu peso',data:wts,borderColor:'#2d6a4f',backgroundColor:'rgba(45,106,79,.08)',borderWidth:2.5,pointBackgroundColor:'#2d6a4f',pointRadius:5,fill:true,tension:.3},
+    {label:'Meta 52 kg',data:data.map(function(){return GOAL;}),borderColor:'#95d5b2',borderWidth:1.5,borderDash:[6,4],pointRadius:0,fill:false},
+    {label:'Inicio 55.7 kg',data:data.map(function(){return START;}),borderColor:'#e2d9ce',borderWidth:1,borderDash:[3,3],pointRadius:0,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Outfit',size:12},color:'#6b7280',boxWidth:20}},tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': '+c.parsed.y.toFixed(1)+' kg';}}}},scales:{y:{min:50,max:57,ticks:{font:{family:'Outfit',size:11},color:'#6b7280',callback:function(v){return v+' kg';}},grid:{color:'rgba(0,0,0,.05)'}},x:{ticks:{font:{family:'Outfit',size:11},color:'#6b7280'},grid:{display:false}}}}});
+}
+
+// Init
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('wtDate').value=new Date().toISOString().split('T')[0];
+  var s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+  s.onload=function(){render();};
+  s.onerror=function(){render();};
+  document.head.appendChild(s);
+});
+</script>
+</body>
+</html>
